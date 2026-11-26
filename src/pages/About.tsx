@@ -14,7 +14,7 @@ const RPG_IMG = BoardGames;
 const stats = [
   { icon: Dice5, value: "100+", label: "Gier planszowych" },
   { icon: Trophy, value: "50+", label: "Turniejów rocznie" },
-  { icon: Users, value: "3000+", label: "Członków społeczności" },
+  { icon: Users, value: "1000+", label: "Członków społeczności" },
 ];
 
 const reasons = [

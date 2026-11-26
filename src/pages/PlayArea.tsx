@@ -122,14 +122,14 @@ export default function PlayArea() {
           </TabsContent>
 
           <TabsContent value="gamebooks">
-            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 max-w-3xl md:max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 max-w-3xl md:max-w-6xl mx-auto">
               <AnimatePresence mode="popLayout">
                 {gamebooks
                   .filter((g) => g.name.toLowerCase().includes(search.toLowerCase()))
                   .map((book) => (
                     <motion.div
                       key={book.name}
-                      layout
+                      layout="position"
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
@@ -150,7 +150,7 @@ export default function PlayArea() {
                     </motion.div>
                   ))}
               </AnimatePresence>
-            </motion.div>
+            </div>
           </TabsContent>
         </Tabs>
       </section>
