@@ -40,6 +40,18 @@ export default function ProfileOrders({
     } catch (error) { console.error("Błąd eksportowania historii zamówień:", error) }
   }
 
+  const getStatusLabel = (status: string) => {
+    const statuses: Record<string, string> = {
+      PENDING: "Oczekujące",
+      PAID: "Opłacone",
+      READY: "Gotowe do odbioru",
+      COMPLETED: "Zrealizowane",
+      CANCELED: "Anulowane",
+    };
+
+    return statuses[status] ?? status;
+  };
+
   return (
     <div className="flex h-auto min-w-0 flex-col rounded-lg glass py-4 lg:h-[360px]">
       <div className="flex min-h-0 flex-1 flex-col border-b">
@@ -79,7 +91,7 @@ export default function ProfileOrders({
                   {order.date}
                 </span>
                 <span className="text-right sm:order-3 sm:text-right">
-                  {order.status}
+                  {getStatusLabel(order.status)}
                 </span>
                 <div className="col-span-2 min-w-0 text-left sm:col-span-1 sm:order-2 sm:text-center">
                   <div

@@ -58,6 +58,18 @@ export async function exportOrdersPdf() {
     return res.arrayBuffer();
   });
 
+  const getStatusLabel = (status: string) => {
+    const statuses: Record<string, string> = {
+      PENDING: "Oczekujące",
+      PAID: "Opłacone",
+      READY: "Gotowe do odbioru",
+      COMPLETED: "Zrealizowane",
+      CANCELED: "Anulowane",
+    };
+
+    return statuses[status] ?? status;
+  };
+
   const toBase64 = (buffer: ArrayBuffer) => btoa(new Uint8Array(buffer).reduce((data, byte) => data + String.fromCharCode(byte),""));
 
   doc.addFileToVFS("Arial.ttf", toBase64(fontRegular));
@@ -129,7 +141,7 @@ export async function exportOrdersPdf() {
     doc.setFont("Arial", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...COLORS.gray);
-    doc.text(`Status: ${order.status}`, CONTENT_RIGHT, currentY, {
+    doc.text(`Status: ${getStatusLabel(order.status)}`, CONTENT_RIGHT, currentY, {
       align: "right",
     });
 

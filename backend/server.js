@@ -18,11 +18,19 @@ const expireOrders = require("./jobs/expireOrders");
 const battlePassRouter = require("./routes/battlepass");
 const dashboardRouter = require("./routes/dashboard");
 const p24WebhookRouter = require("./routes/webhooks/p24");
+const checkPendingRefunds = require("./jobs/checkPendingRefunds");
 
 app.use(cors());
 app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf } }));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-setInterval(expireOrders, 60*1000);
+
+// Pierwsze sprawdzenie bezpośrednio po uruchomieniu backendu.
+checkPendingRefunds();
+expireOrders();
+
+// Kolejne sprawdzenia co minutę.
+setInterval(expireOrders, 60 * 1000);
+setInterval(checkPendingRefunds, 60 * 1000);
 
 app.use("/products", productsRouter);
 app.use("/categories", categoriesRouter);

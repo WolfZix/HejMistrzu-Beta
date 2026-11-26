@@ -6,6 +6,7 @@ const expireOrders = async () => {
       UPDATE orders
       SET status = 'CANCELED'
       WHERE status = 'PENDING'
+        AND payment_status = 'PENDING'
         AND expires_at <= NOW()
       RETURNING id
     `);
