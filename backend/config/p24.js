@@ -11,11 +11,4 @@ const p24 = axios.create({
   timeout: 15000,
 });
 
-//TEMP
-p24.testAccess = async () => {
-  const response = await p24.get("/testAccess");
-  return response.data;
-};
-//
-
 module.exports = p24;

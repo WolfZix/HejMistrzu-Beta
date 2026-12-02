@@ -3,7 +3,6 @@ const cors = require("cors");
 const express = require("express");
 const path = require("path");
 const app = express();
-const p24 = require("./config/p24");
 
 const productsRouter = require("./routes/products");
 const categoriesRouter = require("./routes/categories");
@@ -52,10 +51,3 @@ app.use("/webhooks/p24", p24WebhookRouter);
 app.listen(3000, () => {
   console.log("Server działa na porcie 3000");
 });
-
-//TEMP
-p24.testAccess()
-  .then((response) => console.log("P24 TEST ACCESS:", response))
-  .catch((error) => { console.error("P24 TEST ACCESS ERROR:", error.response?.data || error.message);
-});
-//
