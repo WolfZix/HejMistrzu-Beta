@@ -3,6 +3,8 @@ import { Search, Trash2, RefreshCcw, Eye } from "lucide-react";
 import AdminTable from "../components/AdminTable";
 import { Order } from "@/types/order";
 import PageLoader from "@/pages/PageLoader";
+import axios from "axios";
+import { getOrderStatusDisplay } from "@/utils/orderStatus";
 
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -18,108 +20,26 @@ export default function Orders() {
     currentPage * ORDERS_PER_PAGE
   );
 
-  // useEffect(() => {
-  //   fetch(`${import.meta.env.VITE_API_URL}/orders`)
-  //   .then((res) => res.json())
-  //   .then((data: Order[]) => {
-  //     setOrders(data);
-  //   })
-  //   .catch((error) => {
-  //     console.error(error);
-  //   })
-  // }, [])
+  async function loadOrders() {
+    try {
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/order/admin`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
 
-  const mockOrders: Order[] = [
-  {
-    id: 1,
-    user: {
-      id: 1,
-      username: "WolfeZix",
-      email: "wolfezix@gmail.com",
-    },
-    items: [
-      {
-        productId: 1,
-        productName: "Booster Box",
-        quantity: 1,
-        price: 499,
-      },
-      {
-        productId: 5,
-        productName: "Starter Deck",
-        quantity: 2,
-        price: 79,
-      },
-    ],
-    totalPrice: 657,
-    status: "PENDING",
-    createdAt: "2026-06-25",
-  },
-
-  {
-    id: 2,
-    user: {
-      id: 2,
-      username: "Patryk",
-      email: "patryk@gmail.com",
-    },
-    items: [
-      {
-        productId: 8,
-        productName: "Playmat",
-        quantity: 1,
-        price: 119,
-      },
-    ],
-    totalPrice: 119,
-    status: "READY",
-    createdAt: "2026-06-24",
-  },
-];
-
-  function loadOrders() {
-    setOrders([...mockOrders].sort( (a,b) => b.id - a.id ));
+      setOrders(response.data.orders);
+    } catch (error) {
+      console.error("Błąd pobierania zamówień:", error);
+    }
   }
 
   useEffect(() => {
     loadOrders();
   }, [])
-
-  function getOrderStatusClass(status: string) {
-    switch (status) {
-      case "PENDING":
-        return "bg-yellow-500/10 text-yellow-400";
-      case "PAID":
-        return "bg-blue-500/10 text-blue-400";
-      case "READY":
-        return "bg-green-500/10 text-green-400";
-      case "COMPLETED":
-        return "bg-emerald-500/10 text-emerald-400";
-      case "CANCELED":
-        return "bg-red-500/10 text-red-400";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  }
-
-  function getOrderStatusLabel(status: Order["status"]) {
-    switch (status) {
-      case "PENDING":
-        return "Oczekuje";
-
-      case "PAID":
-        return "Opłacone";
-
-      case "READY":
-        return "Gotowe";
-
-      case "COMPLETED":
-        return "Zrealizowane";
-
-      case "CANCELED":
-        return "Anulowane";
-    }
-  }
 
   return (
     <div className="space-y-6 min-h-[45rem] relative">
@@ -194,7 +114,7 @@ export default function Orders() {
           <thead>
             <tr className="border-b border-border text-primary text-center">
               <th className="p-4">ID</th>
-              <th className="p-4">Email</th>
+              <th className="p-4">Klient</th>
               <th className="p-4">Produkty</th>
               <th className="p-4">Wartość</th>
               <th className="p-4">Status</th>
@@ -204,23 +124,34 @@ export default function Orders() {
           </thead>
 
           <tbody>
-            {currentOrders.map((order) => (
-              <tr
-                key={order.id}
-                className="
-                  border-b
-                  border-border/50
+            {currentOrders.map((order) => {
+              const statusDisplay = getOrderStatusDisplay(order.status, order.paymentStatus);
+              return (
+                <tr
+                  key={order.id}
+                  className="
+                    border-b
+                    border-border/50
                   hover:bg-muted/20
                   text-center
                 "
               >
                 <td className="p-4"> {order.id} </td>
-                <td className="p-4"> {order.user?.email} </td>
+                <td className="p-4">
+                  <div className="flex flex-col">
+                    <span className="font-medium">
+                      {order.customerName} {order.customerSurname}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {order.email}
+                    </span>
+                  </div>
+                </td>
                 <td className="p-4"> {order.items?.length} szt. </td>
                 <td className="p-4"> {order.totalPrice} zł </td>
                 <td className="p-4">
-                  <span className={`px-2 py-1 rounded-md text-xs font-medium ${getOrderStatusClass(order.status)}`}>
-                    {getOrderStatusLabel(order.status)}
+                  <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusDisplay.className}`}>
+                    {statusDisplay.label}
                   </span>
                 </td>
 
@@ -255,7 +186,7 @@ export default function Orders() {
                     </div>
                 </td>
               </tr>
-            ))}
+            )})}
           </tbody>
         </AdminTable>
         <div className="flex items-center justify-between">

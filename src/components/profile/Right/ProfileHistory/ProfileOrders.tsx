@@ -2,12 +2,15 @@ import { Download, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { exportOrdersPdf } from "@/utils/exportOrdersPdf";
+import { getOrderStatusDisplay } from "@/utils/orderStatus";
+import type { OrderStatus, PaymentStatus } from "@/types/order";
 
 type ProfileOrdersProps = {
   orders: {
     id: number;
     title: string;
-    status: string;
+    status: OrderStatus;
+    paymentStatus: PaymentStatus;
     date: string;
   }[];
   buttonClass: string;
@@ -39,18 +42,6 @@ export default function ProfileOrders({
       await exportOrdersPdf();
     } catch (error) { console.error("Błąd eksportowania historii zamówień:", error) }
   }
-
-  const getStatusLabel = (status: string) => {
-    const statuses: Record<string, string> = {
-      PENDING: "Oczekujące",
-      PAID: "Opłacone",
-      READY: "Gotowe do odbioru",
-      COMPLETED: "Zrealizowane",
-      CANCELED: "Anulowane",
-    };
-
-    return statuses[status] ?? status;
-  };
 
   return (
     <div className="flex h-auto min-w-0 flex-col rounded-lg glass py-4 lg:h-[360px]">
@@ -91,7 +82,7 @@ export default function ProfileOrders({
                   {order.date}
                 </span>
                 <span className="text-right sm:order-3 sm:text-right">
-                  {getStatusLabel(order.status)}
+                  {getOrderStatusDisplay(order.status, order.paymentStatus).label}
                 </span>
                 <div className="col-span-2 min-w-0 text-left sm:col-span-1 sm:order-2 sm:text-center">
                   <div

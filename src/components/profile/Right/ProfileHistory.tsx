@@ -1,11 +1,13 @@
 import ProfileOrders from "./ProfileHistory/ProfileOrders";
 import ProfileReservations from "./ProfileHistory/ProfileReservations";
 import { useState, useEffect } from "react";
+import type { OrderStatus, PaymentStatus } from "@/types/order";
 
 type Order = {
   id: number;
   created_at: string;
-  status: string;
+  status: OrderStatus;
+  payment_status: PaymentStatus;
   total: string;
   items: {
     product_name: string;
@@ -57,6 +59,7 @@ export default function ProfileHistory() {
       )
       .join(", "),
     status: order.status,
+    paymentStatus: order.payment_status,
     date: new Date(order.created_at).toLocaleDateString("pl-PL"),
   }));
 

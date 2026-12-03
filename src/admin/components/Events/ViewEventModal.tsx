@@ -80,6 +80,7 @@ export default function ViewEventModal({
                     event={event}
                     months={months}
                     onClose={onClose}
+                    onRegistrationSuccess={() => {}}
                     preview
                   />
                 )}

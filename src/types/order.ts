@@ -12,9 +12,48 @@ export type PaymentStatus =
   
 export interface OrderItem {
   productId: number;
+  woocommerceId: number | null;
+  variationId: number | null;
   productName: string;
   quantity: number;
   price: number;
+}
+
+export interface Order {
+  id: number;
+
+  customerName: string;
+  customerSurname: string;
+  email: string;
+  phone: string;
+
+  companyName: string | null;
+  nip: string | null;
+
+  country: string;
+  address: string;
+  city: string;
+  postalCode: string;
+
+  deliveryMethod: DeliveryMethodType;
+  paymentMethod: PaymentMethodType;
+
+  inpostPointName: string | null;
+  inpostPointAddress: string | null;
+  inpostPointCity: string | null;
+  inpostPointPostalCode: string | null;
+
+  subtotal: number;
+  shippingPrice: number;
+  totalPrice: number;
+
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  refundStatus: string;
+  refundAmount: number | null;
+
+  items: OrderItem[];
+  createdAt: string;
 }
 
 export interface OrderUser {
@@ -36,15 +75,6 @@ export type PaymentMethodType =
   "Google Pay" |
   "BLIK" |
   "Płatność przy odbiorze";
-
-export interface Order {
-  id: number;
-  user: OrderUser;
-  items: OrderItem[];
-  totalPrice: number;
-  status: OrderStatus;
-  createdAt: string;
-}
 
 export interface OrderData {
   name: string;

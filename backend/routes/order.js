@@ -3,6 +3,7 @@ const router = express.Router();
 const pool = require("../config/db");
 const { v4: uuidv4 } = require("uuid");
 const verifyToken = require("../middleware/verifyToken");
+const requireAdmin = require("../middleware/requireAdmin");
 const jwt = require("jsonwebtoken");
 const { registerTransaction } = require("../services/p24Service");
 
@@ -383,6 +384,7 @@ router.get("/myOrders", verifyToken, async (req, res) => {
         o.id,
         o.created_at,
         o.status,
+        o.payment_status,
         o.total,
         COALESCE(
           json_agg(
@@ -409,6 +411,67 @@ router.get("/myOrders", verifyToken, async (req, res) => {
   } catch (error) {
     console.error("Błąd pobierania zamówień użytkownika:", error);
 
+    res.status(500).json({
+      success: false,
+      message: "Nie udało się pobrać zamówień",
+    });
+  }
+});
+
+router.get("/admin", verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        o.id,
+        o.customer_name,
+        o.customer_surname,
+        o.email,
+        o.phone,
+        o.company_name,
+        o.nip,
+        o.country,
+        o.address,
+        o.city,
+        o.postal_code,
+        o.delivery_method,
+        o.payment_method,
+        o.inpost_point_name,
+        o.inpost_point_address,
+        o.inpost_point_city,
+        o.inpost_point_postal_code,
+        o.subtotal,
+        o.shipping_price,
+        o.total,
+        o.status,
+        o.payment_status,
+        o.refund_status,
+        o.refund_amount,
+        o.created_at,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'product_id', oi.product_id,
+              'woocommerce_id', oi.woocommerce_id,
+              'variation_id', oi.variation_id,
+              'product_name', oi.product_name,
+              'quantity', oi.quantity,
+              'price', oi.price
+            )
+          ) FILTER (WHERE oi.id IS NOT NULL),
+          '[]'
+        ) AS items
+      FROM orders o
+      LEFT JOIN order_items oi ON oi.order_id = o.id
+      GROUP BY o.id
+      ORDER BY o.created_at DESC
+    `);
+
+    res.status(200).json({
+      success: true,
+      orders: result.rows,
+    });
+  } catch (error) {
+    console.error("Błąd pobierania zamówień administratora:", error);
     res.status(500).json({
       success: false,
       message: "Nie udało się pobrać zamówień",
