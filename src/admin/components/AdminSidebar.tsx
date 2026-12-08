@@ -1,13 +1,5 @@
 import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Users,
-  CalendarDays,
-  Package,
-  Ticket,
-  ArrowLeft,
-  UserPlus,
-} from "lucide-react";
+import { LayoutDashboard, Users, CalendarDays, Package, Ticket, ArrowLeft, UserPlus, ShoppingBag } from "lucide-react";
 
 const menuItems = [
   {
@@ -39,6 +31,11 @@ const menuItems = [
     name: "Produkty",
     path: "/admin/produkty",
     icon: Package,
+  },
+  {
+    name: "Zamówienia",
+    path: "/admin/zamowienia",
+    icon: ShoppingBag,
   },
 ];
 

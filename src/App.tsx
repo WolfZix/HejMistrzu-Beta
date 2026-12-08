@@ -34,6 +34,7 @@ const AddProduct = lazy(() => import("@/admin/pages/AddProduct"));
 const EditProduct = lazy(() => import("@/admin/pages/EditProduct"));
 const AdminEvents = lazy(() => import("@/admin/pages/Events"));
 const EventParticipants = lazy(() => import("@/admin/pages/EventParticipants"));
+const AdminOrders = lazy(() => import("@/admin/pages/Orders"));
 
 function App() {
   const isGitHubPages = window.location.hostname.includes("github.io");
@@ -79,6 +80,7 @@ function App() {
                   <Route path="produkty/:id/edytuj" element={<EditProduct />} />
                   <Route path="eventy" element={<AdminEvents />} />
                   <Route path="uczestnicy" element={<EventParticipants />} />
+                  <Route path="zamowienia" element={<AdminOrders />} />
                 </Route>
               </Routes>
             </Suspense>

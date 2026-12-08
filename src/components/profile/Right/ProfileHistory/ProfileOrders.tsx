@@ -74,7 +74,7 @@ export default function ProfileOrders({
                   gap-y-1
                   px-4
                   py-2
-                  sm:grid-cols-[minmax(0,20%)_minmax(0,45%)_minmax(0,35%)]
+                  sm:grid-cols-[minmax(0,20%)_minmax(0,40%)_minmax(0,40%)]
                   sm:items-center
                 "
               >

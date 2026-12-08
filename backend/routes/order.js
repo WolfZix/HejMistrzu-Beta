@@ -479,6 +479,78 @@ router.get("/admin", verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
+router.delete("/admin/:id", verifyToken, requireAdmin, async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { id } = req.params;
+
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Nieprawidłowe ID zamówienia",
+      });
+    }
+
+    await client.query("BEGIN");
+
+    const orderResult = await client.query(`
+      SELECT id, payment_method, payment_status, refund_status, status
+      FROM orders
+      WHERE id = $1
+      FOR UPDATE`, [id]
+    );
+
+    if (orderResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({
+        success: false,
+        message: "Nie znaleziono zamówienia",
+      });
+    }
+
+    const order = orderResult.rows[0];
+
+    if (order.payment_method !== "Płatność przy odbiorze") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({
+        success: false,
+        message: "Można usuwać wyłącznie zamówienia z płatnością przy odbiorze",
+      });
+    }
+
+    if ( order.payment_status !== "PENDING" || order.refund_status !== "NOT_REQUIRED") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({
+        success: false,
+        message: "Nie można usunąć zamówienia z zakończoną lub rozpoczętą operacją finansową",
+      });
+    }
+
+    if (order.status !== "CANCELED") {
+      await client.query(`
+        UPDATE orders
+        SET status = 'CANCELED'
+        WHERE id = $1`, [id]
+      );
+    }
+
+    await client.query(`DELETE FROM orders WHERE id = $1`,[id]);
+    await client.query("COMMIT");
+    return res.status(200).json({
+      success: true,
+      message: `Zamówienie #${id} zostało usunięte`,
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Błąd usuwania zamówienia:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Nie udało się usunąć zamówienia",
+    });
+  } finally { client.release() }
+});
+
 router.get("/myOrders/export", verifyToken, async (req, res) => {
   try {
     const userResult = await pool.query("SELECT email FROM users WHERE id = $1",[req.user.id]);
