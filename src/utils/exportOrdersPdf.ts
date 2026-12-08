@@ -1,5 +1,7 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { getOrderStatusDisplay } from "@/utils/orderStatus";
+import type { OrderStatus, PaymentStatus } from "@/types/order";
 
 type OrderItem = {
   product_name: string;
@@ -10,8 +12,8 @@ type OrderItem = {
 type Order = {
   id: number;
   created_at: string;
-  status: string;
-  payment_status: string;
+  status: OrderStatus;
+  payment_status: PaymentStatus;
   payment_method: string;
   delivery_method: string;
   subtotal: number;
@@ -57,18 +59,6 @@ export async function exportOrdersPdf() {
     if (!res.ok) throw new Error("Nie udało się załadować pogrubionego fontu Arial");
     return res.arrayBuffer();
   });
-
-  const getStatusLabel = (status: string) => {
-    const statuses: Record<string, string> = {
-      PENDING: "Oczekujące",
-      PAID: "Opłacone",
-      READY: "Gotowe do odbioru",
-      COMPLETED: "Zrealizowane",
-      CANCELED: "Anulowane",
-    };
-
-    return statuses[status] ?? status;
-  };
 
   const toBase64 = (buffer: ArrayBuffer) => btoa(new Uint8Array(buffer).reduce((data, byte) => data + String.fromCharCode(byte),""));
 
@@ -141,9 +131,8 @@ export async function exportOrdersPdf() {
     doc.setFont("Arial", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...COLORS.gray);
-    doc.text(`Status: ${getStatusLabel(order.status)}`, CONTENT_RIGHT, currentY, {
-      align: "right",
-    });
+    const statusDisplay = getOrderStatusDisplay(order.status, order.payment_status);
+    doc.text(`Status: ${statusDisplay.label}`, CONTENT_RIGHT, currentY, { align: "right" });
 
     autoTable(doc, {
       startY: currentY + 6,
