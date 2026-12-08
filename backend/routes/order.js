@@ -183,7 +183,6 @@ router.post("/", async (req, res) => {
   }
 
   const total = Number((subtotal + shippingPrice).toFixed(2));
-  const expiresAt = requiresP24 ? new Date(Date.now() + 15 * 60 * 1000) : null;
   const sessionId = uuidv4();
   const inPostPointName = inPostPoint === null ? null : inPostPoint.name;
   const inPostPointAddress = inPostPoint === null ? null : inPostPoint.address;
@@ -221,7 +220,7 @@ router.post("/", async (req, res) => {
       )
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-        $11, $12, $13, $14, $15, $16, $17, $18, $19, $20
+        $11, $12, $13, $14, $15, $16, $17, $18, CASE WHEN $19 THEN NOW() + INTERVAL '15 minutes' ELSE NULL END, $20
       )
       RETURNING id`,
       [
@@ -243,7 +242,7 @@ router.post("/", async (req, res) => {
         subtotal,
         shippingPrice,
         total,
-        expiresAt,
+        requiresP24,
         sessionId,
       ]
     );
@@ -307,9 +306,6 @@ router.post("/", async (req, res) => {
   // 2. Rejestracja płatności w Przelewy24
   if (requiresP24) {
     try {
-      if (!process.env.P24_URL_RETURN || !process.env.P24_URL_STATUS) {
-        throw new Error("Brak adresów URL P24 w pliku .env");
-      }
       const amount = Math.round(total * 100);
       const { paymentUrl } = await registerTransaction({
         sessionId,
@@ -327,10 +323,7 @@ router.post("/", async (req, res) => {
         paymentUrl,
       });
     } catch (error) {
-      console.error(
-        "Błąd rejestracji płatności P24:",
-        error.response?.data || error.message
-      );
+      console.error("Błąd rejestracji płatności P24:", error.response?.data || error.message);
 
       try {
         await pool.query(`
@@ -487,78 +480,6 @@ router.get("/admin", verifyToken, requireAdmin, async (req, res) => {
       message: "Nie udało się pobrać zamówień",
     });
   }
-});
-
-router.delete("/admin/:id", verifyToken, requireAdmin, async (req, res) => {
-  const client = await pool.connect();
-
-  try {
-    const { id } = req.params;
-
-    if (!/^\d+$/.test(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Nieprawidłowe ID zamówienia",
-      });
-    }
-
-    await client.query("BEGIN");
-
-    const orderResult = await client.query(`
-      SELECT id, payment_method, payment_status, refund_status, status
-      FROM orders
-      WHERE id = $1
-      FOR UPDATE`, [id]
-    );
-
-    if (orderResult.rows.length === 0) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({
-        success: false,
-        message: "Nie znaleziono zamówienia",
-      });
-    }
-
-    const order = orderResult.rows[0];
-
-    if (order.payment_method !== "Płatność przy odbiorze") {
-      await client.query("ROLLBACK");
-      return res.status(403).json({
-        success: false,
-        message: "Można usuwać wyłącznie zamówienia z płatnością przy odbiorze",
-      });
-    }
-
-    if ( order.payment_status !== "PENDING" || order.refund_status !== "NOT_REQUIRED") {
-      await client.query("ROLLBACK");
-      return res.status(403).json({
-        success: false,
-        message: "Nie można usunąć zamówienia z zakończoną lub rozpoczętą operacją finansową",
-      });
-    }
-
-    if (order.status !== "CANCELED") {
-      await client.query(`
-        UPDATE orders
-        SET status = 'CANCELED'
-        WHERE id = $1`, [id]
-      );
-    }
-
-    await client.query(`DELETE FROM orders WHERE id = $1`,[id]);
-    await client.query("COMMIT");
-    return res.status(200).json({
-      success: true,
-      message: `Zamówienie #${id} zostało usunięte`,
-    });
-  } catch (error) {
-    await client.query("ROLLBACK");
-    console.error("Błąd usuwania zamówienia:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Nie udało się usunąć zamówienia",
-    });
-  } finally { client.release() }
 });
 
 router.get("/myOrders/export", verifyToken, async (req, res) => {

@@ -2,6 +2,7 @@
 
 ## Backend
 
+- [ ] Jedną opcjonalną poprawką bezpieczeństwa byłoby użycie crypto.timingSafeEqual() do porównywania podpisów zamiast zwykłego !==
 - [ ] Przetestować cały proces płatności Przelewy24.
 - [ ] Przetestować proces zwrotów płatności, w tym zwroty automatyczne i obsługę webhooków.
 - [ ] Sprawdzić, dlaczego ostatnie zamówienie pozostaje ze statusem `PENDING`, mimo że zostało utworzone 19 listopada.

@@ -11,6 +11,9 @@ const {
 
 router.post("/", async (req, res) => {
   try {
+    //TEMP
+    console.log("P24 WEBHOOK BODY:", JSON.stringify(req.body, null, 2));
+    //
     const {
       merchantId,
       posId,

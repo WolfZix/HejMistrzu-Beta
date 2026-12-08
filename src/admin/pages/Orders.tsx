@@ -22,24 +22,6 @@ export default function Orders() {
     currentPage * ORDERS_PER_PAGE
   );
 
-  async function handleDeleteOrder(order: Order) {
-  const confirmed = window.confirm(`Czy na pewno chcesz usunąć zamówienie #${order.id}?`);
-  if (!confirmed) return;
-  try {
-    await axios.delete(`${import.meta.env.VITE_API_URL}/order/admin/${order.id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      }
-    );
-    await loadOrders();
-  } catch (error: any) {
-    console.error("Błąd usuwania zamówienia:", error);
-    alert(error.response?.data?.message || "Nie udało się usunąć zamówienia.");
-  }
-}
-
   async function loadOrders() {
     try {
       const response = await axios.get(
@@ -234,20 +216,6 @@ export default function Orders() {
                           "
                         >
                           <Eye size={16} />
-                        </button>
-
-                        <button
-                          onClick={() => handleDeleteOrder(order)}
-                          className="
-                            p-2
-                            rounded-lg
-                            hover:bg-destructive/10
-                            hover:text-destructive
-                            border border-transparent
-                            hover:border-destructive/30
-                          "
-                        >
-                          <Trash2 size={16} />
                         </button>
                       </div>
                   </td>

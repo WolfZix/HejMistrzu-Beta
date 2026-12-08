@@ -12,20 +12,32 @@ type ViewOrderModalProps = {
 
 const formatPrice = (price: number) => `${price.toFixed(2).replace(".", ",")} zł`;
 
-const formatDate = (date: string) =>
-  new Date(date).toLocaleString("pl-PL", {
+const formatDate = (date: string) => {
+  const normalizedDate = date.includes("T") ? date : date.replace(" ", "T");
+  const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(normalizedDate);
+  const parsedDate = new Date(hasTimezone ? normalizedDate : `${normalizedDate}Z`);
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
+  return parsedDate.toLocaleString("pl-PL", {
+    timeZone: "Europe/Warsaw",
     day: "numeric",
     month: "long",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
+};
 
 export default function ViewOrderModal({ isOpen, order, onClose }: ViewOrderModalProps) {
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "auto";
     return () => { document.body.style.overflow = "auto" };
   }, [isOpen]);
+
+if (order) {
+  console.log("MODAL ORDER:", order);
+  console.log("MODAL CREATED AT:", order.createdAt);
+}
 
   return (
     <AnimatePresence>
@@ -79,16 +91,30 @@ export default function ViewOrderModal({ isOpen, order, onClose }: ViewOrderModa
                   Status zamówienia
                 </h3>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-col items-start gap-2">
                   <span
-                    className={`rounded-full px-3 py-1 text-sm ${getOrderStatusDisplay(order.status, order.paymentStatus).className}`}
+                    className={`rounded-full px-3 py-1 mb-1 text-sm ${getOrderStatusDisplay(order.status, order.paymentStatus).className}`}
                   >
-                    { getOrderStatusDisplay(order.status, order.paymentStatus).label }
+                    {getOrderStatusDisplay(order.status, order.paymentStatus).label}
                   </span>
 
-                  <span className="text-sm text-muted-foreground">
-                    Płatność: {order.paymentStatus}
-                  </span>
+                  {order.status === "CANCELED" && order.paymentStatus === "PENDING" && (
+                    <p className="text-sm text-muted-foreground">
+                      Nie otrzymaliśmy płatności w wyznaczonym czasie. Zamówienie zostało anulowane.
+                    </p>
+                  )}
+
+                  {order.status === "PENDING" && order.paymentStatus === "PENDING" && (
+                    <p className="text-sm text-muted-foreground">
+                      Oczekujemy na realizację płatności.
+                    </p>
+                  )}
+
+                  {order.paymentStatus === "FAILED" && (
+                    <p className="text-sm text-muted-foreground">
+                      Płatność nie powiodła się. Zamówienie nie zostało opłacone.
+                    </p>
+                  )}
                 </div>
 
                 {order.refundStatus &&

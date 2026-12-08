@@ -251,24 +251,6 @@ router.get("/:id/edit", verifyToken, requireAdmin, async (req, res) => {
       },
     });
 
-    //TEMP
-    const freshResponse = await woocommerce.get(`/products/${id}`);
-
-    console.log("InPost meta comparison:", {
-      withSync: productResponse.data.meta_data?.find(
-        (meta) => meta.key === "woo_inpost_shipping_methods_allowed"
-      )?.value,
-      withoutSync: freshResponse.data.meta_data?.find(
-        (meta) => meta.key === "woo_inpost_shipping_methods_allowed"
-      )?.value,
-    });
-
-    console.log("Product comparison:", {
-      withSync: productResponse.data.name,
-      withoutSync: freshResponse.data.name,
-    });
-    //
-
     const product = productResponse.data;
 
     // PSQL
