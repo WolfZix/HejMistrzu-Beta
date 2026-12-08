@@ -115,6 +115,11 @@ router.post("/", async (req, res) => {
     }
 
     // 7. Weryfikacja transakcji bezpośrednio w P24
+    
+    // TEMP: test równoległych webhooków
+    await new Promise((resolve) => setTimeout(resolve, 30000));
+    //
+
     await verifyTransaction({ sessionId, orderId, amount, currency });
 
 
