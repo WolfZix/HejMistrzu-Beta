@@ -11,9 +11,6 @@ const {
 
 router.post("/", async (req, res) => {
   try {
-    //TEMP
-    console.log("P24 WEBHOOK BODY:", JSON.stringify(req.body, null, 2));
-    //
     const {
       merchantId,
       posId,
@@ -115,13 +112,7 @@ router.post("/", async (req, res) => {
     }
 
     // 7. Weryfikacja transakcji bezpośrednio w P24
-    
-    // TEMP: test równoległych webhooków
-    await new Promise((resolve) => setTimeout(resolve, 30000));
-    //
-
     await verifyTransaction({ sessionId, orderId, amount, currency });
-
 
     // 8. Aktualizacja statusu płatności
     let paidOrder;
