@@ -332,9 +332,19 @@ router.post("/", async (req, res) => {
         error.response?.data || error.message
       );
 
+      try {
+        await pool.query(`
+          UPDATE orders
+          SET status = 'CANCELED'
+          WHERE id = $1 AND status = 'PENDING' AND payment_status = 'PENDING'`,
+          [orderId]
+        );
+      } catch (cancelError) {
+        console.error(`Nie udało się anulować zamówienia #${orderId}:`, cancelError);
+      }
+
       return res.status(502).json({
-        message: "Zamówienie zostało utworzone, ale nie udało się rozpocząć płatności. Skontaktuj się z obsługą sklepu.",
-        sessionId,
+        message: "Nie udało się rozpocząć płatności. Spróbuj ponownie złożyć zamówienie.",
       });
     }
   }
