@@ -58,24 +58,6 @@ router.post("/", async (req, res) => {
       methodId,
       statement,
     });
-    
-    //TEMP
-    console.log("P24 SIGN DEBUG:", {
-      expectedSign,
-      receivedSign: sign,
-      payload: {
-        merchantId,
-        posId,
-        sessionId,
-        amount,
-        originAmount,
-        currency,
-        orderId,
-        methodId,
-        statement,
-      },
-    });
-    //
 
     if (expectedSign !== sign) {
       console.error("Nieprawidłowy podpis notyfikacji P24");
