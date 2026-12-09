@@ -58,6 +58,24 @@ router.post("/", async (req, res) => {
       methodId,
       statement,
     });
+    
+    //TEMP
+    console.log("P24 SIGN DEBUG:", {
+      expectedSign,
+      receivedSign: sign,
+      payload: {
+        merchantId,
+        posId,
+        sessionId,
+        amount,
+        originAmount,
+        currency,
+        orderId,
+        methodId,
+        statement,
+      },
+    });
+    //
 
     if (expectedSign !== sign) {
       console.error("Nieprawidłowy podpis notyfikacji P24");
@@ -175,39 +193,65 @@ router.post("/", async (req, res) => {
       if (!paidOrder.refund_request_id || !paidOrder.refund_uuid) {
         throw new Error("Brak identyfikatorów istniejącego zwrotu");
       }
+
       const existingRefunds = await getRefundByOrderId(orderId);
-      const existingRefund = existingRefunds?.data?.refunds?.find(
+      const refundData = existingRefunds?.data;
+      
+      if (!Array.isArray(refundData?.refunds)) {
+        throw new Error("Nieprawidłowy format listy zwrotów P24");
+      }
+
+      if (
+        !refundData ||
+        Number(refundData.orderId) !== orderId ||
+        refundData.sessionId !== sessionId ||
+        refundData.currency !== "PLN"
+      ) {
+        throw new Error("Niezgodność danych zwrotu pobranych z P24");
+      }
+
+      const existingRefund = refundData.refunds?.find(
         (refund) => refund.requestId === paidOrder.refund_request_id
       );
 
       if (!existingRefund) {
         console.log("Nie znaleziono jeszcze zwrotu w P24. Pozostawiam PROCESSING:", paidOrder.id);
-      } else if (existingRefund.status === 1) {
-        await pool.query(`
-          UPDATE orders
-          SET refund_status = 'COMPLETED',
-              refunded_at = NOW(),
-              refund_error = NULL
-          WHERE id = $1
-        `, [paidOrder.id]);
-        paidOrder.refund_status = "COMPLETED";
-      } else if (existingRefund.status === 4) {
-        await pool.query(`
-          UPDATE orders
-          SET refund_status = 'FAILED',
-              refund_error = 'Przelewy24 odrzuciło zwrot'
-          WHERE id = $1
-        `, [paidOrder.id]);
-        paidOrder.refund_status = "FAILED";
-      } else if ([2, 3].includes(existingRefund.status)) {
-        // Zwrot nadal oczekuje. Nie wysyłamy kolejnego.
       } else {
-        throw new Error("Nieznany status zwrotu P24");
+        const expectedAmount = Math.round(Number(paidOrder.refund_amount) * 100);
+
+        if (Number(existingRefund.amount) !== expectedAmount) {
+          throw new Error("Niezgodność kwoty zwrotu pobranego z P24");
+        }
+
+        if (existingRefund.status === 1) {
+          await pool.query(`
+            UPDATE orders
+            SET refund_status = 'COMPLETED',
+                refunded_at = NOW(),
+                refund_error = NULL
+            WHERE id = $1 AND refund_status = 'PROCESSING'
+          `, [paidOrder.id]);
+
+          paidOrder.refund_status = "COMPLETED";
+        } else if (existingRefund.status === 4) {
+          await pool.query(`
+            UPDATE orders
+            SET refund_status = 'FAILED',
+                refund_error = 'Przelewy24 odrzuciło zwrot'
+            WHERE id = $1 AND refund_status = 'PROCESSING'
+          `, [paidOrder.id]);
+
+          paidOrder.refund_status = "FAILED";
+        } else if ([2, 3].includes(existingRefund.status)) {
+          // Zwrot nadal oczekuje. Nie wysyłamy kolejnego.
+        } else {
+          throw new Error("Nieznany status zwrotu P24");
+        }
       }
     }
 
     // 9b. Przygotowanie identyfikatorów zwrotu
-    if (paidOrder.status === "CANCELED" && ["PENDING", "FAILED"].includes(paidOrder.refund_status)) {
+    if (paidOrder.status === "CANCELED" && paidOrder.refund_status === "PENDING") {
       const requestId = `refund-${paidOrder.id}-${Date.now()}`;
       const refundsUuid = crypto.randomUUID().replace(/-/g, "");
 
@@ -318,7 +362,7 @@ router.post("/refund-status", async (req, res) => {
       !sessionId ||
       !requestId ||
       !refundsUuid ||
-      !currency ||
+      currency !== "PLN" ||
       typeof sign !== "string" ||
       ![0, 1].includes(status)
     ) {
