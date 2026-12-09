@@ -26,7 +26,17 @@ const checkPendingRefunds = async () => {
         if (!order.refund_request_id || !order.refund_uuid) throw new Error(`Brak identyfikatorów zwrotu P24 dla zamówienia ${order.id}`);
         const refundData = await getRefundByOrderId(Number(order.payment_order_id));
 
-        if ( !refundData || (Array.isArray(refundData.data?.refunds) && refundData.data.refunds.length === 0)) {
+        // Weryfikacja odpowiedzi P24 przed ewentualnym ponowieniem zwrotu.
+        if (refundData) {
+          if (
+            Number(refundData.data?.orderId) !== Number(order.payment_order_id) ||
+            refundData.data?.sessionId !== order.payment_session_id ||
+            refundData.data?.currency !== "PLN"
+          ) { throw new Error(`Niezgodność danych zamówienia P24: ${order.id}`) }
+          if (!Array.isArray(refundData.data?.refunds)) throw new Error(`Nieprawidłowy format odpowiedzi P24: ${order.id}`)
+        }
+
+        if (!refundData || refundData.data.refunds.length === 0) {
           const lastAttempt = order.refund_last_attempt_at ? new Date(order.refund_last_attempt_at).getTime() : null;
           if (lastAttempt && Date.now() - lastAttempt < 5 * 60 * 1000) continue;
 
@@ -63,23 +73,15 @@ const checkPendingRefunds = async () => {
             throw new Error(`Odpowiedź P24 nie zgadza się z danymi zamówienia: ${order.id}`);
           }
 
-          if (retryItem.status !== true) {
+          if (retryItem.status === true) { console.log("Ponowienie zwrotu zaakceptowane przez P24:", order.id) }
+          else if (retryItem.status === false) {
             await pool.query(`
               UPDATE orders
               SET refund_status = 'FAILED',
                   refund_error = $1
-              WHERE id = $2 AND refund_status = 'PROCESSING'`,
-            [retryItem.message || "P24 odrzuciło ponowienie zwrotu", order.id]);
-          } else { console.log("Ponowienie zwrotu zaakceptowane przez P24:", order.id) }
-          continue;
-        }
-        // Weryfikacja danych zamówienia zwróconych przez P24.
-        if (
-          Number(refundData.data?.orderId) !== Number(order.payment_order_id) ||
-          refundData.data?.sessionId !== order.payment_session_id ||
-          refundData.data?.currency !== "PLN"
-        ) {
-          console.error("Niezgodność danych zamówienia P24:", order.id);
+              WHERE id = $2 AND refund_status = 'PROCESSING'
+            `, [ retryItem.message || "Przelewy24 odrzuciło ponowienie zwrotu", order.id ]);
+          } else { throw new Error(`Nieznany status odpowiedzi P24 dla zamówienia ${order.id}`) }
           continue;
         }
 
