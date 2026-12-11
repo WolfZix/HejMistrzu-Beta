@@ -3,7 +3,7 @@ const router = express.Router();
 const pool = require("../../config/db");
 const generateP24Sign = require("../../utils/p24Sign");
 const crypto = require("crypto");
-const { verifyTransaction, refundTransaction, getRefundByOrderId } = require("../../services/p24Service");
+const { verifyTransaction, refundTransaction } = require("../../services/p24Service");
 
 router.post("/", async (req, res) => {
   try {
@@ -166,66 +166,14 @@ router.post("/", async (req, res) => {
 
     let shouldSendRefund = false;
 
-    // 9a. Sprawdzenie zwrotu już zarejestrowanego w P24
+    // 9a. Obsługa ponownego webhooka dla trwającego zwrotu
     if (paidOrder.status === "CANCELED" && paidOrder.refund_status === "PROCESSING") {
       if (!paidOrder.refund_request_id || !paidOrder.refund_uuid) {
         throw new Error("Brak identyfikatorów istniejącego zwrotu");
       }
-
-      const existingRefunds = await getRefundByOrderId(orderId);
-      const refundData = existingRefunds?.data;
-      
-      if (!Array.isArray(refundData?.refunds)) {
-        throw new Error("Nieprawidłowy format listy zwrotów P24");
-      }
-
-      if (
-        !refundData ||
-        Number(refundData.orderId) !== orderId ||
-        refundData.sessionId !== sessionId ||
-        refundData.currency !== "PLN"
-      ) {
-        throw new Error("Niezgodność danych zwrotu pobranych z P24");
-      }
-
-      const existingRefund = refundData.refunds?.find(
-        (refund) => refund.requestId === paidOrder.refund_request_id
-      );
-
-      if (!existingRefund) {
-        console.log("Nie znaleziono jeszcze zwrotu w P24. Pozostawiam PROCESSING:", paidOrder.id);
-      } else {
-        const expectedAmount = Math.round(Number(paidOrder.refund_amount) * 100);
-
-        if (Number(existingRefund.amount) !== expectedAmount) {
-          throw new Error("Niezgodność kwoty zwrotu pobranego z P24");
-        }
-
-        if (existingRefund.status === 1) {
-          await pool.query(`
-            UPDATE orders
-            SET refund_status = 'COMPLETED',
-                refunded_at = NOW(),
-                refund_error = NULL
-            WHERE id = $1 AND refund_status = 'PROCESSING'
-          `, [paidOrder.id]);
-
-          paidOrder.refund_status = "COMPLETED";
-        } else if (existingRefund.status === 4) {
-          await pool.query(`
-            UPDATE orders
-            SET refund_status = 'FAILED',
-                refund_error = 'Przelewy24 odrzuciło zwrot'
-            WHERE id = $1 AND refund_status = 'PROCESSING'
-          `, [paidOrder.id]);
-
-          paidOrder.refund_status = "FAILED";
-        } else if ([2, 3].includes(existingRefund.status)) {
-          // Zwrot nadal oczekuje. Nie wysyłamy kolejnego.
-        } else {
-          throw new Error("Nieznany status zwrotu P24");
-        }
-      }
+      // Zwrot został już zainicjowany.
+      // Nie odpytujemy P24 ponownie i nie wysyłamy kolejnego żądania.
+      console.log("Zwrot jest już przetwarzany:", paidOrder.id);
     }
 
     // 9b. Przygotowanie identyfikatorów zwrotu
@@ -239,6 +187,7 @@ router.post("/", async (req, res) => {
           refund_request_id = $1,
           refund_uuid = $2,
           refund_status = 'PROCESSING',
+          refund_started_at = NOW(),
           refund_last_attempt_at = NOW()
         WHERE id = $3
           AND refund_status IN ('PENDING', 'FAILED')
