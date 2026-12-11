@@ -3,11 +3,7 @@ const router = express.Router();
 const pool = require("../../config/db");
 const generateP24Sign = require("../../utils/p24Sign");
 const crypto = require("crypto");
-const {
-  verifyTransaction,
-  refundTransaction,
-  getRefundByOrderId,
-} = require("../../services/p24Service");
+const { verifyTransaction, refundTransaction, getRefundByOrderId } = require("../../services/p24Service");
 
 router.post("/", async (req, res) => {
   try {

@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const pool = require("./config/db");
-const p24Service = require("./services/p24Service");
+const pool = require("../config/db");
+const p24Service = require("../services/p24Service");
 test("Worker ponawia zwrot, gdy P24 nie znajduje wcześniejszego zwrotu", async (t) => {
   const order = {
     id: 999,
@@ -48,9 +48,9 @@ test("Worker ponawia zwrot, gdy P24 nie znajduje wcześniejszego zwrotu", async 
   });
 
   // Ładujemy workera dopiero po zamockowaniu zależności.
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -96,9 +96,9 @@ test("Worker nie ponawia zwrotu, gdy nie udało się zająć próby", async (t) 
     return { data: [] };
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -138,9 +138,9 @@ test("Worker nie ponawia zwrotu przed upływem 5 minut", async (t) => {
     return { data: [] };
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -197,9 +197,9 @@ test("Worker prawidłowo obsługuje statusy zwrotów P24", async (t) => {
         },
       }));
 
-      delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+      delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-      const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+      const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
       await checkPendingRefunds();
 
@@ -260,9 +260,9 @@ test("Worker nie aktualizuje statusu przy niezgodnej kwocie zwrotu", async (t) =
     },
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -313,9 +313,9 @@ test("Worker nie aktualizuje zamówienia, gdy nie znajduje zwrotu o odpowiednim 
     },
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -362,9 +362,9 @@ test("Worker odrzuca odpowiedź P24 z niezgodnym sessionId", async (t) => {
     },
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -411,9 +411,9 @@ test("Worker odrzuca odpowiedź P24 z niezgodnym orderId", async (t) => {
     },
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -460,9 +460,9 @@ test("Worker odrzuca odpowiedź P24 z niepoprawną walutą", async (t) => {
     },
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -534,9 +534,9 @@ test("Worker kontynuuje przetwarzanie kolejnych zamówień po błędzie P24", as
     };
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -611,9 +611,9 @@ test("Worker nie wysyła ponownie zwrotu, gdy P24 przyjęło go mimo utraty odpo
     throw error;
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   // Pierwsze uruchomienie: utrata odpowiedzi z P24.
   await checkPendingRefunds();
@@ -679,9 +679,9 @@ test("Worker ustawia FAILED, gdy P24 jednoznacznie odrzuca ponowienie zwrotu", a
     ],
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -732,9 +732,9 @@ test("Worker nie ustawia FAILED przy nieznanym statusie odpowiedzi P24", async (
     ],
   }));
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   await checkPendingRefunds();
 
@@ -796,9 +796,9 @@ test("Worker ponawia zapis COMPLETED po błędzie PostgreSQL bez ponownego zwrot
     throw new Error("Nie powinno być ponownego zwrotu");
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   // Pierwsza próba zapisu kończy się błędem PostgreSQL.
   await checkPendingRefunds();
@@ -828,9 +828,9 @@ test("Worker blokuje równoczesne uruchomienie w tym samym procesie", async (t) 
     assert.fail(`Nieoczekiwane zapytanie SQL: ${sql}`);
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
 
-  const checkPendingRefunds = require("./jobs/checkPendingRefunds");
+  const checkPendingRefunds = require("../jobs/checkPendingRefunds");
 
   // Pierwsze uruchomienie zatrzymuje się na zapytaniu SELECT.
   const firstRun = checkPendingRefunds();
@@ -913,11 +913,11 @@ test("Tylko jeden worker zajmuje próbę ponowienia w PostgreSQL", async (t) => 
     };
   });
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
-  const workerOne = require("./jobs/checkPendingRefunds");
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
+  const workerOne = require("../jobs/checkPendingRefunds");
 
-  delete require.cache[require.resolve("./jobs/checkPendingRefunds")];
-  const workerTwo = require("./jobs/checkPendingRefunds");
+  delete require.cache[require.resolve("../jobs/checkPendingRefunds")];
+  const workerTwo = require("../jobs/checkPendingRefunds");
 
   await Promise.all([
     workerOne(),
