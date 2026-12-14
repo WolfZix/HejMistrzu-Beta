@@ -60,6 +60,10 @@ export function CartProvider({ children }: CartProviderProps) {
     saveCart(items);
   }, [items]);
 
+  React.useEffect(() => {
+    if (items.length === 0) setIsOpen(false);
+  }, [items.length]);
+
   const addItem = (product: AddItemData) => {
     setItems((prev) => {
       const existing = prev.find((item) => item.productId === product.productId && item.variationId === product.variationId);

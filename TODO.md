@@ -12,10 +12,8 @@
 
 ## Dashboard
 
-- [ ] Dodać zakładkę **Zamówienia**.
 - [ ] Rozbudować widok użytkownika (`View`) o dodatkowe informacje dotyczące profilu.
 - [ ] Rozbudować formularz edycji użytkownika (`Edit`) o dodatkowe informacje i możliwość ich edycji.
-- [ ] W widoku rezerwacji poprawić wyświetlanie czasu trwania sesji RPG bez limitu – zamiast `0 godzin` wyświetlać `Bez limitu`.
 
 ---
 
@@ -51,18 +49,6 @@
 
 ---
 
-## HomePage
-
-- [ ] Dodać ikonkę kalendarza do głównego przycisku (`primary button`) w sekcji Hero, tak jak zostało to zrobione na dole strony.
-
----
-
-## Strefa Gier
-
-- [ ] Zmienić napis `Wybierz` na `Zaplanuj`.
-
----
-
 ## Frontend / Strona główna
 
 - [ ] Podłączyć właściwe konto Instagram.
@@ -81,13 +67,6 @@
 ## Profil użytkownika
 
 - [ ] Dodać faktyczne nagrody w Battle Passie.
-
----
-
-## Strona zamówienia
-
-- [ ] Dodać czytelną informację, że przed złożeniem zamówienia należy zaznaczyć wymagane checkboxy zgód.
-- [ ] Jeśli użytkownik usunie ostatni produkt z koszyka, automatycznie przekierować go na stronę sklepu zamiast wyświetlać pustą stronę zamówienia.
 
 ---
 

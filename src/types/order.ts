@@ -104,6 +104,8 @@ export type ValidationErrorsType = {
   deliveryMethod: string;
   paymentMethod: string;
   inPostPoint: string;
+  privacy: string;
+  terms: string;
 }
 
 export interface InPostPoint {

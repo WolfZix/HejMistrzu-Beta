@@ -134,7 +134,7 @@ export default function ViewReservationModal({
                   {reservation.duration !== null ? (
                     <>
                       <h1>Ilość godzin:</h1>
-                      <span className="text-white">{reservation.duration}</span>
+                      <span className="text-white">{reservation.duration == 0 ? "Bez limitu" : reservation.duration}</span>
                     </>
                   ) : (
                     <>

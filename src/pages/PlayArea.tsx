@@ -15,7 +15,7 @@ export default function PlayArea() {
         <SectionHeader
           badge="Strefa gier"
           title="Nasza kolekcja"
-          subtitle="Setki gier planszowych, systemów RPG i gamebooków — wybierz swoją przygodę."
+          subtitle="Setki gier planszowych, systemów RPG i gamebooków — zaplanuj swoją przygodę."
         />
 
         <div className="relative max-w-md mx-auto mb-12">

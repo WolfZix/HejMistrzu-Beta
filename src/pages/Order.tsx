@@ -14,6 +14,11 @@ export default function Order() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const { items, totalPrice } = useCart();
+
+  useEffect(() => {
+    if (items.length === 0) navigate("/sklep", { replace: true });
+  }, [items.length, navigate]);
+
   const [validationErrors, setValidationErrors] = useState({
     name: "",
     surname: "",
@@ -26,6 +31,8 @@ export default function Order() {
     deliveryMethod: "",
     paymentMethod: "",
     inPostPoint: "",
+    privacy: "",
+    terms: "",
   });
 
   const [formData, setFormData] = useState<OrderData>({
@@ -299,9 +306,19 @@ export default function Order() {
                     className="mt-1 accent-primary"
                   />
                   <span>
-                    Akceptuję{" "}<a href="/regulamin" className="text-primary underline">regulamin HejMistrzu</a>
+                    Akceptuję{" "}
+                    <a href="/regulamin" className="text-primary underline">
+                      regulamin HejMistrzu
+                    </a>
                   </span>
                 </label>
+
+                {validationErrors.terms && (
+                  <p className="text-red-500 text-xs ml-6">
+                    {validationErrors.terms}
+                  </p>
+                )}
+
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -310,10 +327,20 @@ export default function Order() {
                     className="mt-1 accent-primary"
                   />
                   <span>
-                    Potwierdzam zapoznanie się z{" "}<a href="/polityka-prywatnosci" className="text-primary underline">polityką prywatności</a>
+                    Potwierdzam zapoznanie się z{" "}
+                    <a href="/polityka-prywatnosci" className="text-primary underline">
+                      polityką prywatności
+                    </a>
                   </span>
                 </label>
+
+                {validationErrors.privacy && (
+                  <p className="text-red-500 text-xs ml-6">
+                    {validationErrors.privacy}
+                  </p>
+                )}
               </div>
+
 
               {/* Przycisk */}
               <button
