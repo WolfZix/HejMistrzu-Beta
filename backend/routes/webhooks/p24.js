@@ -55,7 +55,10 @@ router.post("/", async (req, res) => {
       statement,
     });
 
-    if (expectedSign !== sign) {
+    const expectedBuffer = Buffer.from(expectedSign, "hex");
+    const receivedBuffer = Buffer.from(sign, "hex");
+
+    if (expectedBuffer.length !== receivedBuffer.length || !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)) {
       console.error("Nieprawidłowy podpis notyfikacji P24");
       return res.status(400).json({ message: "Nieprawidłowy podpis" });
     }
