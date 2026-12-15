@@ -16,6 +16,7 @@ export interface StoreProduct {
     name: string;
   }[];
   image: string;
+  images: string[];
   badge?: BadgeKind;
   inStock: boolean;
   stock: number;

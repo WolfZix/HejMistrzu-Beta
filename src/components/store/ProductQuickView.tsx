@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Check, Clock3, Minus, Package, Plus, ShieldCheck, ShoppingCart, Tag, Truck, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock3, Minus, Package, Plus, ShieldCheck, ShoppingCart, Tag, Truck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogClose, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useCart } from "@/context/CartContext";
@@ -10,10 +10,12 @@ export function ProductQuickView({ product, open, onClose }: ProductQuickViewPro
   const [qty, setQty] = useState(1);
   const [variations, setVariations] = useState<StoreProductVariation[]>([]);
   const [selectedVariation, setSelectedVariation] = useState<StoreProductVariation | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     setSelectedVariation(null);
     setQty(1);
+    setActiveImageIndex(0);
     if (!open || !product?.hasVariations) {
       setVariations([]);
       return;
@@ -31,7 +33,14 @@ export function ProductQuickView({ product, open, onClose }: ProductQuickViewPro
   
   const hasAvailableVariation = variations.some((variation) => variation.stock > 0);
   const maxQty = product.hasVariations ? selectedVariation?.stock ?? 1 : product.stock;
-  const displayImage = selectedVariation?.image || product.image;
+  
+  const displayImages = selectedVariation?.image
+    ? [selectedVariation.image] : product.images?.length
+      ? product.images : product.image
+        ? [product.image] : [];
+
+  const currentImageIndex = Math.min(activeImageIndex, displayImages.length - 1);
+  const displayImage = displayImages[currentImageIndex] || "";
 
   const handleAddToCart = () => {
     if (product.hasVariations) {
@@ -80,8 +89,67 @@ export function ProductQuickView({ product, open, onClose }: ProductQuickViewPro
           <X className="w-4 h-4" />
         </DialogClose>
         <div className="grid grid-cols-1 md:grid-cols-[450px_1fr] h-full">
-          <div className="bg-muted/30 relative flex items-center justify-center h-full overflow-hidden">
-            <img src={displayImage} alt={selectedVariation?.name || product.name} className="max-w-full max-h-[80vh] object-contain" />
+          <div className="bg-muted/30 relative flex flex-col items-center justify-center h-full overflow-hidden">
+            {displayImage && (
+              <img
+                src={displayImage}
+                alt={selectedVariation?.name || product.name}
+                className="max-w-full max-h-[80vh] object-contain"
+              />
+            )}
+
+            {displayImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveImageIndex((current) =>
+                      (current - 1 + displayImages.length) % displayImages.length
+                    )
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-background/80 p-2 hover:bg-background transition-colors"
+                  aria-label="Poprzednie zdjęcie"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveImageIndex((current) =>
+                      (current + 1) % displayImages.length
+                    )
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 rounded-full bg-background/80 p-2 hover:bg-background transition-colors"
+                  aria-label="Następne zdjęcie"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+
+                <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2 px-4">
+                  {displayImages.map((image, index) => (
+                    <button
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setActiveImageIndex(index)}
+                      className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-colors ${
+                        currentImageIndex === index
+                          ? "border-primary"
+                          : "border-border opacity-60 hover:opacity-100"
+                      }`}
+                      aria-label={`Pokaż zdjęcie ${index + 1}`}
+                    >
+                      <img
+                        src={image}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
             {product.onSale && (
               <div className={`absolute top-3 left-3 px-2 py-0.5 rounded-full flex items-center border text-xs font-medium bg-red-600 text-white border-black`}>
                 {product.onSale && <Tag className="w-3 h-3 mr-1" />}

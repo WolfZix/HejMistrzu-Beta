@@ -2,11 +2,9 @@
 
 ## Backend
 
-- [ ] Jedną opcjonalną poprawką bezpieczeństwa byłoby użycie crypto.timingSafeEqual() do porównywania podpisów zamiast zwykłego !==
 - [ ] Przetestować cały proces płatności Przelewy24.
 - [ ] Przetestować proces zwrotów płatności, w tym zwroty automatyczne i obsługę webhooków.
 - [ ] Sprawdzić, dlaczego ostatnie zamówienie pozostaje ze statusem `PENDING`, mimo że zostało utworzone 19 listopada.
-- [ ] Zweryfikować poprawność obsługi statusów zamówień i płatności.
 
 ---
 
@@ -51,15 +49,6 @@
 
 ## Frontend / Strona główna
 
-- [ ] Podłączyć właściwe konto Instagram.
-- [ ] Zaktualizować godziny otwarcia:
-  - Poniedziałek: 9:00–20:00
-  - Wtorek: 9:00–20:00
-  - Środa: nieczynne
-  - Czwartek: 9:00–20:00
-  - Piątek: 9:00–20:00
-  - Sobota: 10:00–18:00
-  - Niedziela: nieczynne
 - [ ] Zapytać klienta, czy wszystkie teksty na stronie są zgodne z jego oczekiwaniami.
 
 ---

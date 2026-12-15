@@ -160,6 +160,7 @@ router.get("/", async (_req, res) => {
         onSale,
         categories,
         image: images[0] || "",
+        images,
         inStock,
         stock,
         hasVariations,

@@ -4,7 +4,7 @@ import { Facebook, Instagram, MessageSquare, Send } from 'lucide-react';
 const Methods = [
   {
     icon: Instagram, name: "Instagram", description: "Napisz do nas na Instagramie, tu odpowiadamy najszybciej!",
-    cta: "Otwórz Instagram", href: "https://www.instagram.com/hej_mistrzu/profilecard/?igsh=cG9yNXgwbmI0cDM1", color: "from-yellow-500/20 via-red-500/10 to-purple-500/20 border-pink-500/20",
+    cta: "Otwórz Instagram", href: "https://www.instagram.com/hej_mistrzu/", color: "from-yellow-500/20 via-red-500/10 to-purple-500/20 border-pink-500/20",
     iconColor: "text-pink-400", iconBg: "bg-pink-500/10",
   },
   {

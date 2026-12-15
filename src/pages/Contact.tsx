@@ -19,7 +19,7 @@ const contactItems = [
 ];
 
 const socials = [
-  { icon: Instagram, name: "Instagram", href: "https://www.instagram.com/hej_mistrzu/profilecard/?igsh=cG9yNXgwbmI0cDM1", color: "text-pink-400", bg: "hover:bg-pink-500/10" },
+  { icon: Instagram, name: "Instagram", href: "https://www.instagram.com/hej_mistrzu/", color: "text-pink-400", bg: "hover:bg-pink-500/10" },
   { icon: Facebook, name: "Facebook", href: "https://www.facebook.com/p/hej-mistrzu-centrum-gier-rpg-61567368993724/", color: "text-blue-400", bg: "hover:bg-blue-500/10" },
   { icon: Discord, name: "Discord", href: "https://discord.gg/KYB8Auuyu3", color: "text-indigo-400", bg: "hover:bg-indigo-500/10" },
 ];

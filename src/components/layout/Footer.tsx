@@ -36,7 +36,7 @@ export default function Footer() {
             <div className="flex gap-2">
               {[
                 { icon: Phone, href: "tel:+48572423020", label: "+48 572 423 020"},
-                { icon: Instagram, href: "https://www.instagram.com/hej_mistrzu/profilecard/?igsh=cG9yNXgwbmI0cDM1", label: "Instagram" },
+                { icon: Instagram, href: "https://www.instagram.com/hej_mistrzu/", label: "Instagram" },
                 { icon: Facebook, href: "https://www.facebook.com/p/hej-mistrzu-centrum-gier-rpg-61567368993724/", label: "Facebook" },
                 { icon: Discord, href: "https://discord.gg/KYB8Auuyu3", label: "Discord" },
               ].map((social) => (
@@ -48,7 +48,7 @@ export default function Footer() {
                   className="p-1 rounded-lg bg-transparent hover:bg-primary/10 transition-all border border-transparent hover:border-primary/20"
                   aria-label={social.label}
                 >
-                  <img src={social.icon} alt={social.label} className="object-cover w-12 h-12" />
+                  <img src={social.icon} alt={social.label} className="object-cover w-10 h-10" />
                 </a>
               ))}
             </div>
@@ -57,7 +57,7 @@ export default function Footer() {
           {/* Nav */}
           <div>
             <h2 className="font-heading text-sm tracking-wider text-primary mb-5">Nawigacja</h2>
-            <div className="space-y-2.5 max-w-[18rem] lg:max-w-none">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {footerLinks.map((link) => (
                 <Link
                   key={link.path}
@@ -73,45 +73,61 @@ export default function Footer() {
 
           {/* Hours */}
           <div>
-            <h3 className="font-heading text-sm tracking-wider text-primary mb-5">Godziny otwarcia</h3>
-            <div className="space-y-3 text-sm text-muted-foreground">
-              <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-primary/70 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-foreground/80 font-medium">Poniedziałek - Wtorek</p>
-                  <p>09:00 – 15:00</p>
+            <h3 className="font-heading text-sm tracking-wider text-primary mb-5 flex items-center gap-2">
+              <Clock className="w-4 h-4" />
+              Godziny otwarcia
+            </h3>
+
+            <div className="space-y-3 text-sm">
+              {[
+                { day: "Poniedziałek - Wtorek", hours: "09:00 – 20:00" },
+                { day: "Środa", hours: "Zamknięte", closed: true },
+                { day: "Czwartek - Piątek", hours: "09:00 – 20:00" },
+                { day: "Sobota", hours: "10:00 – 18:00" },
+                { day: "Niedziela", hours: "Zamknięte", closed: true },
+              ].map(({ day, hours, closed }) => (
+                <div key={day} className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">{day}</span>
+                  <span className={closed ? "text-muted-foreground/60" : "text-foreground/80 font-medium"}>
+                    {hours}
+                  </span>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-primary/70 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-foreground/80 font-medium">Czwartek - Piątek</p>
-                  <p>09:00 – 15:00</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-primary/70 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-foreground/80 font-medium">Sobota</p>
-                  <p>12:00 – 19:00</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
           {/* Contact */}
           <div>
-            <h4 className="font-heading text-sm tracking-wider text-primary mb-5">Kontakt</h4>
+            <h2 className="font-heading text-sm tracking-wider text-primary mb-5">
+              Kontakt
+            </h2>
+
             <div className="space-y-3 text-sm text-muted-foreground">
-              <div className="flex items-start gap-3">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Jana+III+Sobieskiego+93+Rumia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 hover:text-foreground transition-colors"
+              >
                 <MapPin className="w-4 h-4 text-primary/70 shrink-0 mt-0.5" />
-                <span>Jana III Sobieskiego 93<br />84-230 Rumia</span>
-              </div>
-              <div className="flex items-center gap-3">
+                <span>
+                  Jana III Sobieskiego 93<br />
+                  84-230 Rumia
+                </span>
+              </a>
+
+              <a
+                href="mailto:biuro.hejmistrzu@gmail.com"
+                className="flex items-center gap-3 hover:text-foreground transition-colors"
+              >
                 <Mail className="w-4 h-4 text-primary/70 shrink-0" />
                 <span>biuro.hejmistrzu@gmail.com</span>
-              </div>
-              <Link to="/rezerwacje" className="inline-flex items-center gap-1.5 text-primary hover:text-primary/80 font-medium transition-colors mt-2 group">
+              </a>
+
+              <Link
+                to="/rezerwacje"
+                className="inline-flex items-center gap-1.5 text-primary hover:text-primary/80 font-medium transition-colors mt-2 group"
+              >
                 Sprawdź dostępność
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
@@ -119,7 +135,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-border mt-14 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} Hej Mistrzu. Wszelkie prawa zastrzeżone.
           </p>
