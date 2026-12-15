@@ -22,29 +22,65 @@ export function ProductCard({ product, isWishlisted, isNotified, onQuickView, on
     <div
       className="group glass rounded-2xl overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:border-primary/20 border border-transparent flex flex-col relative h-full"
     >
-      <div className="aspect-square overflow-hidden relative shrink-0 cursor-pointer" onClick={() => onQuickView(product)}>
-        <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-        <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
-          <Button size="sm" className="bg-primary text-primary-foreground text-xs font-heading tracking-wider shadow-lg shadow-primary/20" onClick={(event) => { event.stopPropagation(); onQuickView(product); }}>
-            <Eye className="w-3.5 h-3.5 mr-1.5" /> Szybki podgląd
+      <div
+        className="aspect-square relative shrink-0 cursor-pointer"
+        onClick={() => onQuickView(product)}
+      >
+        {/* Zdjęcie – własne overflow-hidden */}
+        <div className="absolute inset-0 overflow-hidden">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="block w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
+
+        {/* Overlay – kontener wydłużony, gradient ograniczony do zdjęcia */}
+        <div className="absolute inset-x-0 top-0 -bottom-px z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4 pointer-events-none">
+
+          {/* Sam gradient kończy się na granicy zdjęcia */}
+          <div className="absolute inset-x-0 top-0 -bottom-px bg-gradient-to-t from-card/90 via-transparent to-transparent" />
+
+          <Button
+            size="sm"
+            className="relative z-10 bg-primary text-primary-foreground text-xs font-heading tracking-wider shadow-lg shadow-primary/20 pointer-events-auto"
+            onClick={(event) => {
+              event.stopPropagation();
+              onQuickView(product);
+            }}
+          >
+            <Eye className="w-3.5 h-3.5 mr-1.5" />
+            Szybki podgląd
           </Button>
         </div>
+
+        {/* Promocja */}
         {product.onSale && (
-          <div className={`absolute top-3 left-3 px-2 py-0.5 rounded-full flex items-center border text-xs font-medium bg-red-600 text-white border-black`}>
-            {product.onSale && <Tag className="w-3 h-3 mr-1" />}
+          <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full flex items-center border text-xs font-medium bg-red-600 text-white border-black z-20">
+            <Tag className="w-3 h-3 mr-1" />
             Promocja
           </div>
         )}
+
+        {/* Przedsprzedaż */}
         {product.preorder && (
-          <div className={`absolute top-12 left-3 px-2 py-0.5 rounded-full flex items-center border text-xs font-medium bg-primary text-black border-black`}>
-            {product.preorder && <Clock3 className="w-3 h-3 mr-1" />}
+          <div className="absolute top-12 left-3 px-2 py-0.5 rounded-full flex items-center border text-xs font-medium bg-primary text-black border-black z-20">
+            <Clock3 className="w-3 h-3 mr-1" />
             Przedsprzedaż
           </div>
         )}
+
+        {/* Wishlist */}
         <button
-          onClick={(event) => { event.stopPropagation(); onToggleWishlist(product.id); }}
-          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur border transition-all duration-300 ${
-            isWishlisted ? "bg-red-500/50 border-red-500 text-red-500" : "bg-background/60 border-border/50 text-muted-foreground opacity-0 group-hover:opacity-100"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleWishlist(product.id);
+          }}
+          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur border transition-all duration-300 z-20 ${
+            isWishlisted
+              ? "bg-red-500/50 border-red-500 text-red-500"
+              : "bg-background/60 border-border/50 text-muted-foreground opacity-0 group-hover:opacity-100"
           }`}
         >
           <Heart className={`w-5 h-5 ${isWishlisted ? "fill-red-500" : ""}`} />

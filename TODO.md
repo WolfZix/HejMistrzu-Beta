@@ -63,7 +63,6 @@
 
 - [ ] Zaimplementować obsługę kodów kuponów.
 - [ ] Zmienić wyświetlanie produktów – pokazywać wyłącznie produkty o statusie `public`, bez produktów `private`.
-- [ ] Dodać galerie zdjęć dla produktów i ich wariantów.
 - [ ] Poprawić responsywność sklepu.
 - [ ] Poprawić animacje i ich działanie.
 
