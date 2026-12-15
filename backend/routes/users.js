@@ -70,6 +70,194 @@ router.get("/profile/stats", verifyToken, async (req, res) => {
   }
 });
 
+router.get("/:id/details", verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Nieprawidłowe ID użytkownika",
+      });
+    }
+
+    const result = await pool.query(
+      `
+        SELECT
+          u.id,
+          u.username,
+          u.email,
+          u.name,
+          u.surname,
+          u.role,
+          u.created_at AS "createdAt",
+
+          u.phone,
+          u.country,
+          u.city,
+          u.postal_code AS "postalCode",
+          u.address,
+          u.company_name AS "companyName",
+          u.nip,
+          u.default_payment_method AS "defaultPaymentMethod",
+          u.default_delivery_method AS "defaultDeliveryMethod",
+          u.default_inpost_point AS "defaultInpostPoint",
+
+          (
+            SELECT COUNT(*)
+            FROM orders o
+            WHERE o.user_id = u.id
+          ) AS "ordersCount",
+
+          (
+            SELECT COUNT(*)
+            FROM orders o
+            WHERE o.user_id = u.id
+              AND o.payment_status = 'PAID'
+              AND o.refund_status IS DISTINCT FROM 'COMPLETED'
+          ) AS "paidOrdersCount",
+
+          (
+            SELECT COALESCE(
+              SUM(
+                o.total -
+                CASE
+                  WHEN o.refund_status = 'COMPLETED'
+                  THEN COALESCE(o.refund_amount, 0)
+                  ELSE 0
+                END
+              ), 0
+            )
+            FROM orders o
+            WHERE o.user_id = u.id
+              AND o.payment_status = 'PAID'
+          ) AS "totalSpent",
+
+          (
+            SELECT COUNT(*)
+            FROM orders o
+            WHERE o.user_id = u.id
+              AND o.refund_status = 'COMPLETED'
+          ) AS "refundedOrdersCount",
+
+          (
+            SELECT COALESCE(SUM(o.refund_amount), 0)
+            FROM orders o
+            WHERE o.user_id = u.id
+              AND o.refund_status = 'COMPLETED'
+          ) AS "totalRefunded",
+
+          (
+            SELECT COUNT(*)
+            FROM reservations r
+            WHERE r.user_id = u.id
+          ) AS "reservationsCount",
+
+          (
+            SELECT COUNT(*)
+            FROM event_registrations er
+            WHERE er.user_id = u.id
+          ) AS "eventRegistrationsCount",
+
+          (
+            SELECT COUNT(*)
+            FROM event_participants ep
+            WHERE ep.user_id = u.id
+          ) AS "eventParticipantsCount",
+
+          (
+            SELECT COUNT(*)
+            FROM event_participants ep
+            WHERE ep.user_id = u.id
+              AND ep.attended = true
+          ) AS "attendedEventsCount",
+
+          (
+            SELECT COALESCE(SUM(bp.points), 0)
+            FROM battlepass_points bp
+            WHERE bp.user_id = u.id
+          ) AS "battlepassPoints",
+
+          (
+            SELECT COUNT(*)
+            FROM battlepass_claims bc
+            WHERE bc.user_id = u.id
+          ) AS "battlepassClaimsCount",
+
+          (
+            SELECT COUNT(*)
+            FROM battlepass_reward_claims brc
+            WHERE brc.user_id = u.id
+          ) AS "claimedRewardsCount",
+
+          (
+            SELECT COUNT(*)
+            FROM battlepass_rewards br
+            WHERE br.is_active = true
+          ) AS "activeRewardsCount",
+
+          (
+            SELECT COALESCE(
+              json_agg(history ORDER BY history.created_at DESC),
+              '[]'::json
+            )
+            FROM (
+              SELECT
+                bp.points,
+                bp.source_type AS "sourceType",
+                bp.description,
+                bp.created_at
+              FROM battlepass_points bp
+              WHERE bp.user_id = u.id
+              ORDER BY bp.created_at DESC
+              LIMIT 5
+            ) history
+          ) AS "recentBattlepassHistory",
+
+          (
+            SELECT COALESCE(
+              json_agg(order_data ORDER BY order_data.created_at DESC),
+              '[]'::json
+            )
+            FROM (
+              SELECT
+                o.id,
+                o.total,
+                o.status,
+                o.payment_status AS "paymentStatus",
+                o.refund_status AS "refundStatus",
+                o.created_at
+              FROM orders o
+              WHERE o.user_id = u.id
+              ORDER BY o.created_at DESC
+              LIMIT 5
+            ) order_data
+          ) AS "recentOrders"
+
+        FROM users u
+        WHERE u.id = $1
+      `,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Nie znaleziono użytkownika",
+      });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Błąd pobierania szczegółów użytkownika:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Nie udało się pobrać szczegółów użytkownika",
+    });
+  }
+});
+
 router.post("/", verifyToken, requireAdmin, async (req, res) => {
   try {
     const { name, surname, username, email, password, role = "user" } =

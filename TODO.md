@@ -62,8 +62,6 @@
 ## Sklep
 
 - [ ] Zaimplementować obsługę kodów kuponów.
-- [ ] Zmienić wyświetlanie produktów – pokazywać wyłącznie produkty o statusie `public`, bez produktów `private`.
-- [ ] Poprawić responsywność sklepu.
 
 ### Do ustalenia z klientem
 

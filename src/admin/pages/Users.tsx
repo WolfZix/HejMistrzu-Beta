@@ -2,13 +2,13 @@ import { Pencil, Trash2, Plus, Eye } from "lucide-react";
 import AdminTable from "../components/AdminTable";
 import { useEffect, useState } from "react";
 import PageLoader from "@/pages/PageLoader";
-import AddUserModal from "../components/Users/AddUserModal";
+import AddUserModal from "../components/Users/Add/AddUserModal";
 import type { User } from "@/types/user";
 import TableFilters from "../components/TableFilters";
 import { normalizeText } from "@/utils";
 import DeleteModal from "../components/DeleteModal";
 import EditUserModal from "../components/Users/EditUserModal";
-import ViewUserModal from "../components/Users/ViewUserModal";
+import ViewUserModal from "../components/Users/View/ViewUserModal";
 
 const USERS_PER_PAGE = 6;
 
