@@ -8,6 +8,7 @@ import Logo from "@/assets/Logo.webp";
 import UserDropdown from "@/components/auth/UserDropdown";
 import LoginModal from "@/components/auth/LoginModal";
 import RegisterModal from "@/components/auth/RegisterModal";
+import { createPortal } from "react-dom";
 
 const navLinks = [
   { name: "Strona główna", path: "/" },
@@ -38,6 +39,13 @@ export default function Navbar() {
 
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    if (isMobile) document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""};
+  }, [mobileOpen]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -75,7 +83,7 @@ export default function Navbar() {
             </div>
 
             {/* CENTER */}
-            <div className="hidden xl:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2 justify-center">
                 {navLinks.map((link) => {
                   const active = location.pathname === link.path;
 
@@ -155,11 +163,7 @@ export default function Navbar() {
                 aria-label="Mobile menu"
                 className="xl:hidden p-2 rounded-lg hover:bg-muted/30 transition-colors"
               >
-                {mobileOpen ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  <Menu className="w-5 h-5" />
-                )}
+                <Menu className="w-5 h-5" />
               </button>
             </div>
 
@@ -175,62 +179,74 @@ export default function Navbar() {
       setIsLoginOpen={setIsLoginOpen}
       />
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{
-              duration: 0.25,
-              ease: "easeInOut",
-            }}
-            className="
-              xl:hidden
-              fixed
-              z-40
-              pt-16
-              top-0
-              bottom-0
-              right-0
-              w-full
-              h-full
-              lg:w-[50%]
-              bg-background/95
-              backdrop-blur-2xl
-              border
-              border-border
-              overflow-hidden
-            "
-          >
-            <div className="px-4 py-4 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  aria-label={link.name}
-                  className={`block px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                    location.pathname === link.path
-                      ? "text-primary bg-primary/10 border border-primary/20"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              ))}
-
-              <Link
-                to="/rezerwacje"
-                className="block pt-2"
+      {createPortal(
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{
+                duration: 0.25,
+                ease: "easeInOut",
+              }}
+              className="
+                xl:hidden
+                fixed
+                z-[101]
+                pt-16
+                top-0
+                bottom-0
+                right-0
+                w-full
+                h-full
+                lg:w-[25%]
+                bg-background/95
+                backdrop-blur-2xl
+                lg:bg-card
+                border
+                border-border
+                overflow-hidden
+              "
+            >
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Zamknij menu"
+                className="absolute top-5 right-5 z-10 p-2 rounded-full hover:bg-muted/50 transition-colors"
               >
-                <Button className="w-full bg-primary text-primary-foreground font-heading tracking-wide">
-                  Zarezerwuj stolik
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <X className="w-6 h-6" />
+              </button>
+              <div className="px-4 py-4 space-y-1">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    aria-label={link.name}
+                    className={`block px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                      location.pathname === link.path
+                        ? "text-primary bg-primary/10 border border-primary/20"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+
+                <Link
+                  to="/rezerwacje"
+                  className="block pt-2"
+                >
+                  <Button className="w-full bg-primary text-primary-foreground font-heading tracking-wide">
+                    Zarezerwuj stolik
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }
