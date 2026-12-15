@@ -26,6 +26,7 @@ export default function Store() {
   const [onlyPromotions, setOnlyPromotions] = useState(false);
   const [onlyPreorders, setOnlyPreorders] = useState(false);
   const [onlyWishlist, setOnlyWishlist] = useState(false);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [visibleProducts, setVisibleProducts] = useState(9);
@@ -130,9 +131,10 @@ useEffect(() => {
   return (
     <div className="pt-20 pb-24">
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-[1335px] mx-auto">
-        
-        <div className="flex flex-col md:flex-row gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[384px_minmax(0,1fr)] gap-8">
+          {/* DESKTOP SIDEBAR */}
           <StoreSidebar
+            variant="desktop"
             categories={categories}
             rootCategories={rootCategories}
             selectedCategory={selectedCategory}
@@ -148,8 +150,11 @@ useEffect(() => {
             setOnlyPreorders={setOnlyPreorders}
             onlyWishlist={onlyWishlist}
             setOnlyWishlist={setOnlyWishlist}
+            isMobileFiltersOpen={isMobileFiltersOpen}
+            setIsMobileFiltersOpen={setIsMobileFiltersOpen}
           />
-          <div className="flex-1 min-w-0">
+
+          <div className="min-w-0 lg:col-start-2 lg:row-start-1">
             <StoreFilters
               search={search}
               setSearch={setSearch}
@@ -158,9 +163,28 @@ useEffect(() => {
               sortOptions={SORT_OPTIONS}
               setSortBy={setSortBy}
               sortBy={sortBy}
+            />
+
+            {/* MOBILE SIDEBAR */}
+            <StoreSidebar
+              variant="mobile"
               categories={categories}
-              setSelectedCategory={setSelectedCategory}
+              rootCategories={rootCategories}
               selectedCategory={selectedCategory}
+              expandedCategory={expandedCategory}
+              productsCount={products.length}
+              setSelectedCategory={setSelectedCategory}
+              setExpandedCategory={setExpandedCategory}
+              onlyInStock={onlyInStock}
+              setOnlyInStock={setOnlyInStock}
+              onlyPromotions={onlyPromotions}
+              setOnlyPromotions={setOnlyPromotions}
+              onlyPreorders={onlyPreorders}
+              setOnlyPreorders={setOnlyPreorders}
+              onlyWishlist={onlyWishlist}
+              setOnlyWishlist={setOnlyWishlist}
+              isMobileFiltersOpen={isMobileFiltersOpen}
+              setIsMobileFiltersOpen={setIsMobileFiltersOpen}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 {filtered.slice(0, visibleProducts).map((product) => (
