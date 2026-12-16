@@ -10,7 +10,6 @@
 
 ## Dashboard
 
-- [ ] Rozbudować widok użytkownika (`View`) o dodatkowe informacje dotyczące profilu.
 - [ ] Rozbudować formularz edycji użytkownika (`Edit`) o dodatkowe informacje i możliwość ich edycji.
 
 ---
