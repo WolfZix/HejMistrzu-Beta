@@ -114,9 +114,20 @@ const getRefundByOrderId = async (orderId) => {
   }
 };
 
+const getTransactionBySessionId = async (sessionId) => {
+  if (!sessionId) {
+    throw new Error("Brak sessionId transakcji");
+  }
+
+  const response = await p24.get(`/transaction/by/sessionId/${encodeURIComponent(sessionId)}`);
+
+  return response.data;
+};
+
 module.exports = {
   registerTransaction,
   verifyTransaction,
   refundTransaction,
   getRefundByOrderId,
+  getTransactionBySessionId,
 };
