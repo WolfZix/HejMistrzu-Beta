@@ -30,7 +30,7 @@ export default function ProfilePage() {
             p-4 md:p-6
             h-fit
             space-y-6 md:space-y-8
-            lg:sticky lg:-top-28
+            lg:sticky lg:top-0
           "
         >
           <ProfileHero username={username} role={role} createdAt={createdAt} />

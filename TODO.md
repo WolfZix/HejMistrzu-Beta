@@ -47,7 +47,7 @@
 
 ## Frontend / Strona główna
 
-- [ ] Zapytać klienta, czy wszystkie teksty na stronie są zgodne z jego oczekiwaniami.
+- [ ] Zapytać klienta, czy wszystkie teksty i zdjęcia na stronie są zgodne z jego oczekiwaniami.
 
 ---
 
