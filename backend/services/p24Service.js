@@ -97,13 +97,6 @@ const refundTransaction = async ({
     ],
     urlStatus: process.env.P24_REFUND_URL_STATUS,
   });
-
-  //TEMP
-  console.log(
-    "P24 REFUND RESPONSE:",
-    JSON.stringify(response.data, null, 2)
-  );
-  //
   return response.data;
 };
 
