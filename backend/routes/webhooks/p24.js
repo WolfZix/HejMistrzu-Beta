@@ -6,6 +6,20 @@ const crypto = require("crypto");
 const { verifyTransaction, refundTransaction } = require("../../services/p24Service");
 
 router.post("/", async (req, res) => {
+  
+    // === P24 TEST: TYMCZASOWE POMINIĘCIE WEBHOOKA PŁATNOŚCI ===
+    if (
+      process.env.P24_DISABLE_PAYMENT_WEBHOOK === "true" &&
+      process.env.P24_BASE_URL?.includes("sandbox")
+    ) {
+      console.log("[P24 TEST] Pominięto webhook płatności.");
+
+      return res.status(200).json({
+        message: "Webhook pominięty na potrzeby testu Sandbox",
+      });
+    }
+    // === KONIEC TYMCZASOWEJ BLOKADY ===
+
   try {
     const {
       merchantId,
