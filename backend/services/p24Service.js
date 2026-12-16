@@ -1,6 +1,5 @@
 const p24 = require("../config/p24");
 const generateP24Sign = require("../utils/p24Sign");
-const crypto = require("crypto");
 
 const registerTransaction = async ({ sessionId, amount, email, description, urlReturn, urlStatus, client }) => {
   const merchantId = Number(process.env.P24_POS_ID);
